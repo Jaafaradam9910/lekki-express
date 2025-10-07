@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>My Bookings — DeliveryApp</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+
+<body>
+  <nav class="navbar">
+    <div class="brand"><span style="font-size:1.1rem">🚚</span><span style="margin-left:8px">LekkiExpress</span></div>
+    <ul class="nav-links">
+      <li><a href="index.html">Home</a></li>
+      <li><a href="booking_page.html">Book Delivery</a></li>
+      <li><a href="my_bookings.html" class="active">My Bookings</a></li>
+      <li><a href="profile.html">Profile</a></li>
+      <li><a href="tracking.html">Track</a></li>
+    </ul>
+    <div class="hamburger" id="hamburger" aria-label="Open menu" role="button" tabindex="0">
+      <span></span><span></span><span></span>
+    </div>
+  </nav>
+
+  <aside class="sidebar" id="sidebar" aria-hidden="true">
+    <div class="panel">
+      <div style="display:flex;justify-content:space-between;align-items:center">
+        <div style="font-weight:800">DeliveryApp</div>
+        <button id="closeBtn" aria-label="Close menu"
+          style="background:transparent;border:0;color:#fff;font-size:1.1rem;cursor:pointer">✕</button>
+      </div>
+      <nav style="display:flex;flex-direction:column;gap:0.6rem;margin-top:1rem">
+        <a href="index.html">Home</a>
+        <a href="booking_page.html">Book Delivery</a>
+        <a href="my_bookings.html">My Bookings</a>
+        <a href="profile.html">Profile</a>
+        <a href="tracking.html">Track</a>
+        <hr style="border:none;border-top:1px solid rgba(255,255,255,0.12)" />
+        <a href="signin.html">Sign In</a>
+        <a href="signup.html">Sign Up</a>
+      </nav>
+      <div style="margin-top:auto;font-size:0.95rem;color:rgba(255,255,255,0.9)">
+        <div>📞 +234 816 889 3341</div>
+        <div style="margin-top:0.4rem">✉️ lekkiexpress@gmail.com</div>
+      </div>
+    </div>
+  </aside>
+
+  <div class="overlay" id="overlay"></div>
+
+  <main class="page container">
+    <section class="card">
+      <h2>My Bookings</h2>
+      <p class="muted">Manage and track the deliveries you've requested.</p>
+      <div id="bookingsContainer" class="bookings-list" style="margin-top:0.8rem"></div>
+    </section>
+    <script>function getBookings() { const stored = JSON.parse(localStorage.getItem('delivery_bookings') || '[]'); if (stored.length === 0) { return [{ id: 'DLV100001', pickup: '12 Market Street', dropoff: '45 Commerce Ave', package: 'Small Box', date: '2025-09-18', status: 'Pending' }, { id: 'DLV100002', pickup: '8 River Road', dropoff: '3 Hill St', package: 'Documents', date: '2025-09-17', status: 'Approved' }, { id: 'DLV100003', pickup: '22 Park Lane', dropoff: '90 Lakeview', package: 'Electronics', date: '2025-09-16', status: 'In Transit' }]; } return stored; } function render() { const container = document.getElementById('bookingsContainer'); const bookings = getBookings(); container.innerHTML = ''; bookings.forEach(b => { const el = document.createElement('div'); el.className = 'booking-card'; el.innerHTML = `<div class="meta"><div><strong>${b.id}</strong> <div class="small">${b.date}</div></div><div><span class="status ${b.status.toLowerCase().replace(' ', '-')}">${b.status}</span></div></div><div><strong>Pickup:</strong> ${b.pickup}</div><div><strong>Drop-off:</strong> ${b.dropoff}</div><div style="margin-top:0.6rem;display:flex;gap:0.4rem"><button class="btn small" onclick="track('${b.id}')">Track</button><button class="btn ghost small" onclick="cancel('${b.id}')">Cancel</button></div>`; container.appendChild(el); }); } function track(id) { localStorage.setItem('last_tracked', id); location.href = 'tracking.html'; } function cancel(id) { let bookings = JSON.parse(localStorage.getItem('delivery_bookings') || '[]'); bookings = bookings.map(b => b.id === id ? { ...b, status: 'Cancelled' } : b); localStorage.setItem('delivery_bookings', JSON.stringify(bookings)); render(); } render();</script>
+  </main>
+
+  <footer class="footer">
+    <p>📍 12 Numan road jimeta, Yola</p>
+    <p>📞 +234 816 889 3341</p>
+    <p>✉️ lekkiexpress@gmail.com</p>
+  </footer>
+
+  <script>
+    const hamburger = document.getElementById('hamburger');
+    const sidebar = document.getElementById('sidebar');
+    const overlay = document.getElementById('overlay');
+    const closeBtn = document.getElementById('closeBtn');
+    function openSidebar() { sidebar.classList.add('open'); overlay.classList.add('show'); sidebar.setAttribute('aria-hidden', 'false'); document.body.style.overflow = 'hidden'; }
+    function closeSidebar() { sidebar.classList.remove('open'); overlay.classList.remove('show'); sidebar.setAttribute('aria-hidden', 'true'); document.body.style.overflow = 'auto'; }
+    hamburger.addEventListener('click', openSidebar);
+    overlay.addEventListener('click', closeSidebar);
+    closeBtn && closeBtn.addEventListener('click', closeSidebar);
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape') { closeSidebar(); } });
+  </script>
+</body>
+
+</html>

@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Tracking — DeliveryApp</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+
+<body>
+  <nav class="navbar">
+    <div class="brand"><span style="font-size:1.1rem">🚚</span><span style="margin-left:8px">LekkiExpress</span></div>
+    <ul class="nav-links">
+      <li><a href="index.html">Home</a></li>
+      <li><a href="booking_page.html">Book Delivery</a></li>
+      <li><a href="my_bookings.html">My Bookings</a></li>
+      <li><a href="profile.html">Profile</a></li>
+      <li><a href="tracking.html" class="active">Track</a></li>
+    </ul>
+    <div class="hamburger" id="hamburger" aria-label="Open menu" role="button" tabindex="0">
+      <span></span><span></span><span></span>
+    </div>
+  </nav>
+
+  <aside class="sidebar" id="sidebar" aria-hidden="true">
+    <div class="panel">
+      <div style="display:flex;justify-content:space-between;align-items:center">
+        <div style="font-weight:800">DeliveryApp</div>
+        <button id="closeBtn" aria-label="Close menu"
+          style="background:transparent;border:0;color:#fff;font-size:1.1rem;cursor:pointer">✕</button>
+      </div>
+      <nav style="display:flex;flex-direction:column;gap:0.6rem;margin-top:1rem">
+        <a href="index.html">Home</a>
+        <a href="booking_page.html">Book Delivery</a>
+        <a href="my_bookings.html">My Bookings</a>
+        <a href="profile.html">Profile</a>
+        <a href="tracking.html">Track</a>
+        <hr style="border:none;border-top:1px solid rgba(255,255,255,0.12)" />
+        <a href="signin.html">Sign In</a>
+        <a href="signup.html">Sign Up</a>
+      </nav>
+      <div style="margin-top:auto;font-size:0.95rem;color:rgba(255,255,255,0.9)">
+        <div>📞 +234 816 889 3341</div>
+        <div style="margin-top:0.4rem">✉️ lekkiexpress@gmail.com</div>
+      </div>
+    </div>
+  </aside>
+
+  <div class="overlay" id="overlay"></div>
+
+  <main class="page container">
+    <section class="card" style="max-width:700px;margin:0 auto">
+      <h2>Track a Parcel</h2>
+      <p class="muted">Enter your booking ID to see the current status and driver ETA.</p>
+      <form id="trackForm" style="margin-top:0.6rem;display:flex;gap:0.6rem"><input id="trackId" type="text"
+          placeholder="e.g., DLV100001"
+          style="flex:1;padding:0.7rem;border-radius:8px;border:1px solid rgba(15,23,42,0.06)"><button class="btn"
+          type="button" onclick="check()">Check</button></form>
+      <div id="result" style="margin-top:1rem"></div>
+    </section>
+    <script>function getBookings() { return JSON.parse(localStorage.getItem('delivery_bookings') || '[]'); } function check() { const id = document.getElementById('trackId').value.trim() || localStorage.getItem('last_tracked') || ''; const bookings = getBookings(); const found = bookings.find(b => b.id === id) || null; const container = document.getElementById('result'); container.innerHTML = ''; if (!id) { container.innerHTML = '<p class="muted">Please enter a booking ID.</p>'; return; } if (!found) { container.innerHTML = '<p class="muted">No booking found with ID: ' + id + '. Try My Bookings.</p>'; return; } container.innerHTML = `<div class="card"><h3>Booking ${found.id}</h3><p><strong>Pickup:</strong> ${found.pickup}</p><p><strong>Drop-off:</strong> ${found.dropoff}</p><p><strong>Status:</strong> <span class="status ${found.status.toLowerCase().replace(' ', '-')}">${found.status}</span></p></div>`; } document.addEventListener('DOMContentLoaded', () => { const last = localStorage.getItem('last_tracked'); if (last) document.getElementById('trackId').value = last; });</script>
+  </main>
+
+  <footer class="footer">
+    <p>📍 12 Numan road jimeta, Yola</p>
+    <p>📞 +234 816 889 3341</p>
+    <p>✉️ lekkiexpress@gmail.com</p>
+  </footer>
+
+  <script>
+    const hamburger = document.getElementById('hamburger');
+    const sidebar = document.getElementById('sidebar');
+    const overlay = document.getElementById('overlay');
+    const closeBtn = document.getElementById('closeBtn');
+    function openSidebar() { sidebar.classList.add('open'); overlay.classList.add('show'); sidebar.setAttribute('aria-hidden', 'false'); document.body.style.overflow = 'hidden'; }
+    function closeSidebar() { sidebar.classList.remove('open'); overlay.classList.remove('show'); sidebar.setAttribute('aria-hidden', 'true'); document.body.style.overflow = 'auto'; }
+    hamburger.addEventListener('click', openSidebar);
+    overlay.addEventListener('click', closeSidebar);
+    closeBtn && closeBtn.addEventListener('click', closeSidebar);
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape') { closeSidebar(); } });
+  </script>
+</body>
+
+</html>

@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Booking Page — DeliveryApp</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+
+<body>
+  <nav class="navbar">
+    <div class="brand"><span style="font-size:1.1rem">🚚</span><span style="margin-left:8px">LekkiExpress</span></div>
+    <ul class="nav-links">
+      <li><a href="index.html">Home</a></li>
+      <li><a href="booking_page.html" class="active">Book Delivery</a></li>
+      <li><a href="my_bookings.html">My Bookings</a></li>
+      <li><a href="profile.html">Profile</a></li>
+      <li><a href="tracking.html">Track</a></li>
+    </ul>
+    <div class="hamburger" id="hamburger" aria-label="Open menu" role="button" tabindex="0">
+      <span></span><span></span><span></span>
+    </div>
+  </nav>
+
+  <aside class="sidebar" id="sidebar" aria-hidden="true">
+    <div class="panel">
+      <div style="display:flex;justify-content:space-between;align-items:center">
+        <div style="font-weight:800">DeliveryApp</div>
+        <button id="closeBtn" aria-label="Close menu"
+          style="background:transparent;border:0;color:#fff;font-size:1.1rem;cursor:pointer">✕</button>
+      </div>
+      <nav style="display:flex;flex-direction:column;gap:0.6rem;margin-top:1rem">
+        <a href="index.html">Home</a>
+        <a href="booking_page.html">Book Delivery</a>
+        <a href="my_bookings.html">My Bookings</a>
+        <a href="profile.html">Profile</a>
+        <a href="tracking.html">Track</a>
+        <hr style="border:none;border-top:1px solid rgba(255,255,255,0.12)" />
+        <a href="signin.html">Sign In</a>
+        <a href="signup.html">Sign Up</a>
+      </nav>
+      <div style="margin-top:auto;font-size:0.95rem;color:rgba(255,255,255,0.9)">
+        <div>📞 +234 816 889 3341</div>
+        <div style="margin-top:0.4rem">✉️ lekkiexpress@gmail.com</div>
+      </div>
+    </div>
+  </aside>
+
+  <div class="overlay" id="overlay"></div>
+
+  <main class="page container">
+    <section class="card" style="max-width:720px;margin:0 auto">
+      <h2>Book a Delivery</h2>
+      <p class="muted">Enter pickup & drop-off information below. You'll get an estimated price before confirming.</p>
+      <form id="bookingForm" style="margin-top:0.8rem">
+        <div class="form-row"><label>Pickup address</label><input id="pickup" type="text"
+            placeholder="e.g., 12 Market Street" required></div>
+        <div class="form-row"><label>Pickup contact</label><input id="pickup_contact" type="text"
+            placeholder="Name & phone" required></div>
+        <div class="form-row"><label>Drop-off address</label><input id="dropoff" type="text"
+            placeholder="e.g., 45 Commerce Ave" required></div>
+        <div class="form-row"><label>Drop-off contact</label><input id="dropoff_contact" type="text"
+            placeholder="Name & phone" required></div>
+        <div class="form-row"><label>Package type</label><select id="package_type">
+            <option>Parcel</option>
+            <option>Envelope / Document</option>
+            <option>Small Box</option>
+            <option>Large Item</option>
+          </select></div>
+        <div class="form-row"><label>Weight (kg)</label><input id="weight" type="number" min="0.1" step="0.1" value="1">
+        </div>
+        <div class="form-row"><label>Estimated distance (km)</label><input id="distance" type="number" min="0"
+            step="0.1" value="3"></div>
+        <div style="display:flex;gap:0.6rem;margin-top:0.6rem"><button class="btn" type="button"
+            onclick="calculateEstimate()">Recalculate</button>
+          <div id="estimate" class="muted" style="align-self:center">Price: ₦0</div>
+        </div>
+        <div style="margin-top:0.8rem;display:flex;gap:0.6rem"><button class="btn" type="submit">Confirm
+            Booking</button><a class="btn ghost" href="my_bookings.html">My Bookings</a></div>
+      </form>
+      <p id="confirmation" class="muted" style="margin-top:0.6rem"></p>
+    </section>
+    <script>function parse(v) { return Number.parseFloat(v) || 0 } function calculateEstimate() { const distance = parse(document.getElementById('distance').value); const weight = parse(document.getElementById('weight').value); const base = 250, perKm = 55; let weightSurcharge = 0; if (weight > 5) weightSurcharge = (weight - 5) * 75; const price = Math.max(base + perKm * distance + weightSurcharge, 300); document.getElementById('estimate').textContent = 'Price: ₦' + price.toFixed(0); return price } document.getElementById('bookingForm').addEventListener('submit', function (e) { e.preventDefault(); const bookings = JSON.parse(localStorage.getItem('delivery_bookings') || '[]'); const id = 'DLV' + String(Math.floor(100000 + Math.random() * 900000)); const b = { id, pickup: document.getElementById('pickup').value, pickup_contact: document.getElementById('pickup_contact').value, dropoff: document.getElementById('dropoff').value, dropoff_contact: document.getElementById('dropoff_contact').value, package: document.getElementById('package_type').value, weight: document.getElementById('weight').value, distance: document.getElementById('distance').value, date: new Date().toISOString().split('T')[0], status: 'Pending' }; bookings.unshift(b); localStorage.setItem('delivery_bookings', JSON.stringify(bookings)); document.getElementById('confirmation').textContent = 'Booking submitted. ID: ' + id + ' (Status: Pending) — check My Bookings.'; this.reset(); document.getElementById('estimate').textContent = 'Price: ₦0' }); calculateEstimate();</script>
+  </main>
+
+  <footer class="footer">
+    <p>📍 12 Numan road jimeta, Yola</p>
+    <p>📞 +234 816 889 3341</p>
+    <p>✉️ lekkiexpress@gmail.com</p>
+  </footer>
+
+  <script>
+    const hamburger = document.getElementById('hamburger');
+    const sidebar = document.getElementById('sidebar');
+    const overlay = document.getElementById('overlay');
+    const closeBtn = document.getElementById('closeBtn');
+    function openSidebar() { sidebar.classList.add('open'); overlay.classList.add('show'); sidebar.setAttribute('aria-hidden', 'false'); document.body.style.overflow = 'hidden'; }
+    function closeSidebar() { sidebar.classList.remove('open'); overlay.classList.remove('show'); sidebar.setAttribute('aria-hidden', 'true'); document.body.style.overflow = 'auto'; }
+    hamburger.addEventListener('click', openSidebar);
+    overlay.addEventListener('click', closeSidebar);
+    closeBtn && closeBtn.addEventListener('click', closeSidebar);
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape') { closeSidebar(); } });
+  </script>
+</body>
+
+</html>
